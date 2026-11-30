@@ -155,17 +155,27 @@ td.num,th.num{text-align:right}
 .hist time{color:var(--muted);font-variant-numeric:tabular-nums}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:var(--r);z-index:80;max-width:min(520px,calc(100% - 32px));font-size:.9rem}
 .export-txt{width:100%;min-height:160px;font-family:ui-monospace,monospace;font-size:.8rem;border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2);padding:8px}
+.tema{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--surface)}
+.tema button{border:0;background:none;border-radius:999px;padding:4px 10px;font-size:.82rem;color:var(--muted)}
+.tema button[aria-pressed=true]{background:var(--surface-2);color:var(--fg);font-weight:600}
 @media (max-width:560px){ .hist li{grid-template-columns:1fr} h1{font-size:1.4rem} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head>
 <body>
+<script>
+(function(){var t=null;try{t=localStorage.getItem('quadro-estagios-tema')}catch(_){}
+if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)})();
+</script>
 
 <header class="top">
   <div class="titulo">
     <h1>Quadro de Estágios</h1>
     <p>Psicologia · 3 estágios por aluno, sem repetir área</p>
+  </div>
+  <div class="tema" role="group" aria-label="Tema de cores">
+    <button data-tema="light">☀ Claro</button><button data-tema="dark">☾ Escuro</button><button data-tema="auto">Automático</button>
   </div>
   <div class="acoes" id="acoes">
     <button class="btn" id="bt-sala">+ Sala</button>
@@ -648,6 +658,13 @@ $('#bt-analise').onclick=abrirAnalise;
 $('#bt-hist').onclick=abrirHistorico;
 $('#bt-export').onclick=abrirExportar;
 $('#busca').oninput=render;
+function aplicarTema(t){
+  if(t==='light'||t==='dark') document.documentElement.setAttribute('data-theme',t); else document.documentElement.removeAttribute('data-theme');
+  try{ if(t==='auto') localStorage.removeItem('quadro-estagios-tema'); else localStorage.setItem('quadro-estagios-tema',t) }catch(_){}
+  document.querySelectorAll('[data-tema]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tema===t));
+}
+(function(){let t='auto';try{t=localStorage.getItem('quadro-estagios-tema')||'auto'}catch(_){}
+  document.querySelectorAll('[data-tema]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.tema===t);b.onclick=()=>aplicarTema(b.dataset.tema)})})();
 
 /* ---------- inicialização ---------- */
 render();
