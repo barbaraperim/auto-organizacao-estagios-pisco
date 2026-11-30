@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quadro de Estágios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: cabeçalho com ações, quadro horizontal de colunas agrupadas por área, modais para detalhes */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --surface-2:#eaeef3; --line:#d6dce5; --fg:#1b2330; --muted:#5b6677;
+  --accent:#3546c4; --accent-fg:#ffffff; --ok:#1d7f47; --warn:#b0501a; --danger:#b42318;
+  --a-escolar:#b97b06; --a-social:#11806f; --a-clinica:#2a64c4; --a-org:#87399f;
+  --font-display:"Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --font-body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r:8px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11151b; --surface:#1a2029; --surface-2:#222a35; --line:#303a47; --fg:#e5e9ef; --muted:#9aa5b5;
+  --accent:#8d99ff; --accent-fg:#10142a; --ok:#4cc27f; --warn:#e8a061; --danger:#f2786d;
+  --a-escolar:#e2ac3c; --a-social:#3fc3b1; --a-clinica:#6fa1f2; --a-org:#c47fe2; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11151b; --surface:#1a2029; --surface-2:#222a35; --line:#303a47; --fg:#e5e9ef; --muted:#9aa5b5;
+  --accent:#8d99ff; --accent-fg:#10142a; --ok:#4cc27f; --warn:#e8a061; --danger:#f2786d;
+  --a-escolar:#e2ac3c; --a-social:#3fc3b1; --a-clinica:#6fa1f2; --a-org:#c47fe2; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:14px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:1.65rem;font-weight:700}
+h2{font-size:1.2rem;font-weight:700}
+h3{font-size:1.05rem;font-weight:600}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:7px 12px;font-weight:500}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,var(--line))}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:4px 9px;font-size:.85rem}
+input[type=text],input[type=number],input[type=search],select{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:7px 10px;min-width:0}
+
+header.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+.titulo p{margin:4px 0 0;color:var(--muted)}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.barra{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:14px}
+.barra input[type=search]{width:min(260px,100%)}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted);font-size:.85rem;align-items:center}
+.status{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.aviso{border:1px solid color-mix(in srgb,var(--warn) 50%,var(--line));background:color-mix(in srgb,var(--warn) 9%,var(--surface));border-radius:var(--r);padding:10px 14px;margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+
+.quadro-wrap{overflow-x:auto;padding-bottom:10px}
+.quadro{display:flex;gap:22px;align-items:flex-start;min-width:min-content}
+.area{display:flex;flex-direction:column;gap:8px}
+.area-titulo{display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-weight:700;font-size:.95rem;letter-spacing:.02em;text-transform:uppercase;color:var(--ac)}
+.area-titulo::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--ac)}
+.area-titulo small{font-family:var(--font-body);text-transform:none;letter-spacing:0;color:var(--muted);font-weight:500}
+.cols{display:flex;gap:10px;align-items:flex-start}
+.area-vazia{width:200px;border:1px dashed var(--line);border-radius:var(--r);padding:14px;color:var(--muted);font-size:.85rem}
+
+.col{width:250px;flex:none;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--ac);border-radius:var(--r);display:flex;flex-direction:column}
+.col.fechada{background:color-mix(in srgb,var(--surface-2) 70%,var(--surface))}
+.col.ok-drop{outline:2px dashed var(--ok);outline-offset:2px}
+.col.bad-drop{opacity:.5}
+.col.hover-drop{background:color-mix(in srgb,var(--ok) 10%,var(--surface))}
+.col-head{padding:10px 10px 8px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line)}
+.col-head .linha{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.col-nome{background:none;border:0;padding:0;font-family:var(--font-display);font-weight:600;font-size:1rem;text-align:left;min-width:0;overflow-wrap:anywhere}
+.col-nome:hover{text-decoration:underline}
+.vagas{font-variant-numeric:tabular-nums;font-size:.8rem;color:var(--muted);white-space:nowrap}
+.vagas.excede{color:var(--warn);font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:1px 8px;font-size:.72rem;font-weight:600;letter-spacing:.02em}
+.pill.fechada{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.pill.aberta{background:var(--surface-2);color:var(--muted)}
+.lista{list-style:none;margin:0;padding:8px;display:flex;flex-direction:column;gap:6px;min-height:60px}
+.corte{font-size:.72rem;color:var(--warn);font-weight:600;display:flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.04em;padding:2px 0}
+.corte::before,.corte::after{content:"";flex:1;border-top:1px dashed var(--warn)}
+
+.card{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px;cursor:pointer;user-select:none}
+.card:hover{border-color:var(--accent)}
+.card[draggable=true]{cursor:grab}
+.card.abaixo{border-style:dashed;border-color:color-mix(in srgb,var(--warn) 60%,var(--line));background:color-mix(in srgb,var(--warn) 6%,var(--surface))}
+.card.travado{background:color-mix(in srgb,var(--ok) 7%,var(--surface));border-color:color-mix(in srgb,var(--ok) 35%,var(--line));cursor:pointer}
+.card.apagado{opacity:.25}
+.card.realce{box-shadow:0 0 0 2px var(--accent)}
+.pos{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.75rem;text-align:right}
+.nome{font-weight:500;min-width:0;overflow-wrap:anywhere}
+.nome .pontos{display:flex;gap:3px;margin-top:3px}
+.ponto{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.ponto.ok{background:var(--ok)}
+.ponto.aqui{background:transparent;box-shadow:inset 0 0 0 1.5px var(--fg)}
+.ponto.aqui.ok{background:var(--ok);box-shadow:none}
+.badges{display:flex;gap:4px;align-items:center}
+.prio{font-variant-numeric:tabular-nums;font-size:.75rem;font-weight:700;border-radius:4px;padding:1px 5px;border:1px solid var(--line)}
+.prio.p1{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.prio.p2{background:var(--surface-2)}
+.prio.p3{background:transparent;color:var(--muted)}
+.auto{font-size:.68rem;font-weight:700;letter-spacing:.04em;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:0 4px}
+.cadeado{color:var(--ok);font-size:.8rem}
+
+.vazio-geral{border:1px dashed var(--line);border-radius:var(--r);padding:28px;max-width:560px;background:var(--surface)}
+.vazio-geral p{color:var(--muted)}
+
+.overlay{position:fixed;inset:0;background:color-mix(in srgb,#000 45%,transparent);display:flex;align-items:flex-start;justify-content:center;padding:max(5vh,16px) max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));z-index:50;overflow-y:auto}
+.modal{background:var(--surface);border:1px solid var(--line);border-radius:12px;width:min(560px,100%);padding:20px;display:flex;flex-direction:column;gap:16px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal.largo{width:min(920px,100%)}
+.modal-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.fechar-x{background:none;border:0;font-size:1.3rem;line-height:1;color:var(--muted);padding:2px 6px}
+.secao{display:flex;flex-direction:column;gap:8px}
+.secao>.rot{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.linha-acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.msg{font-size:.88rem;color:var(--muted)}
+.msg.erro{color:var(--danger)}
+.msg.ok{color:var(--ok)}
+.opcoes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.opcoes li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:6px}
+.opcoes li.atual{border-color:var(--accent)}
+.opcoes .area-tag{font-size:.75rem;color:var(--ac);font-weight:600}
+.campo{display:flex;flex-direction:column;gap:4px}
+.campo label{font-size:.85rem;font-weight:500}
+.grade3{display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center}
+.check{display:flex;gap:6px;align-items:center;font-size:.85rem}
+.tabela-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.88rem}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+td.num,th.num{text-align:right}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.kpi b{display:block;font-family:var(--font-display);font-size:1.6rem;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--muted);font-size:.82rem}
+.hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.hist li{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:.88rem}
+.hist time{color:var(--muted);font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:var(--r);z-index:80;max-width:min(520px,calc(100% - 32px));font-size:.9rem}
+.export-txt{width:100%;min-height:160px;font-family:ui-monospace,monospace;font-size:.8rem;border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2);padding:8px}
+@media (max-width:560px){ .hist li{grid-template-columns:1fr} h1{font-size:1.4rem} }
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="titulo">
+    <h1>Quadro de Estágios</h1>
+    <p>Psicologia · 3 estágios por aluno, sem repetir área</p>
+  </div>
+  <div class="acoes" id="acoes">
+    <button class="btn" id="bt-sala">+ Sala</button>
+    <button class="btn primary" id="bt-aluno">+ Aluno</button>
+    <button class="btn" id="bt-analise">Análise</button>
+    <button class="btn" id="bt-hist">Histórico</button>
+    <button class="btn" id="bt-export">Exportar</button>
+  </div>
+</header>
+
+<div id="avisos"></div>
+
+<div class="barra">
+  <input type="search" id="busca" placeholder="Buscar aluno…" aria-label="Buscar aluno">
+  <div class="legenda">
+    <span><span class="auto">AUTO</span> admissão automática</span>
+    <span><span class="prio p1">1ª</span> <span class="prio p2">2ª</span> <span class="prio p3">3ª</span> opção</span>
+    <span style="display:inline-flex;gap:4px;align-items:center"><span class="ponto ok"></span> opção contemplada</span>
+  </div>
+  <span class="status" id="status">Carregando…</span>
+</div>
+
+<div class="quadro-wrap"><div class="quadro" id="quadro"></div></div>
+<div id="modal-root"></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const AREAS=[{id:'escolar',nome:'Escolar',cor:'var(--a-escolar)'},{id:'social',nome:'Social',cor:'var(--a-social)'},{id:'clinica',nome:'Clínica',cor:'var(--a-clinica)'},{id:'org',nome:'Organizacional',cor:'var(--a-org)'}];
+const areaPor=id=>AREAS.find(a=>a.id===id)||AREAS[0];
+const VAGAS_PADRAO=8;
+let S=vazio(), ref=null, editavel=true, carregado=false, semBanco=false, downloads=null;
+let modalAtual=null;
+
+function vazio(){return {salas:[],alunos:[],escolhas:[],historico:[],exemplo:false}}
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-3);
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ord=n=>n+'ª';
+
+/* ---------- consultas ---------- */
+const sala=id=>S.salas.find(s=>s.id===id);
+const aluno=id=>S.alunos.find(a=>a.id===id);
+const escolha=id=>S.escolhas.find(e=>e.id===id);
+const nomeDe=e=>(aluno(e.alunoId)||{}).nome||'?';
+const doAluno=aid=>S.escolhas.filter(e=>e.alunoId===aid).sort((a,b)=>a.prio-b.prio);
+const travada=e=>!!(sala(e.salaId)||{}).fechada;
+function daSala(sid){
+  return S.escolhas.filter(e=>e.salaId===sid).sort((a,b)=>
+    (b.auto?1:0)-(a.auto?1:0) || a.prio-b.prio || nomeDe(a).localeCompare(nomeDe(b),'pt-BR'));
+}
+function contemplado(e){const s=sala(e.salaId);return !!(s&&s.fechada)}
+
+/* ---------- regras ---------- */
+function motivoMover(e,destId){
+  const d=sala(destId); if(!d) return 'Sala inexistente.';
+  if(e.salaId===destId) return 'O aluno já está nesta sala.';
+  if(travada(e)) return 'Esta opção está em turma fechada.';
+  if(d.fechada) return `A turma ${d.nome} está fechada.`;
+  const outra=doAluno(e.alunoId).find(o=>o.id!==e.id && sala(o.salaId)?.area===d.area);
+  if(outra) return `${nomeDe(e)} já tem uma opção em ${areaPor(d.area).nome} (${sala(outra.salaId).nome}).`;
+  return null;
+}
+function mover(eid,destId){
+  const e=escolha(eid); const err=motivoMover(e,destId); if(err) return toast(err);
+  const de=sala(e.salaId).nome; e.salaId=destId;
+  commit(`${nomeDe(e)}: ${ord(e.prio)} opção movida de ${de} para ${sala(destId).nome}`);
+}
+function motivoPrio(e,p){
+  if(e.prio===p) return 'Já é a '+ord(p)+' opção.';
+  if(travada(e)) return 'Esta opção está em turma fechada.';
+  const o=doAluno(e.alunoId).find(x=>x.prio===p);
+  if(o&&travada(o)) return `A ${ord(p)} opção (${sala(o.salaId).nome}) está em turma fechada.`;
+  return null;
+}
+function trocarPrio(eid,p){
+  const e=escolha(eid); const err=motivoPrio(e,p); if(err) return toast(err);
+  const o=doAluno(e.alunoId).find(x=>x.prio===p); const antiga=e.prio;
+  e.prio=p; if(o) o.prio=antiga;
+  commit(`${nomeDe(e)}: ${sala(e.salaId).nome} passou de ${ord(antiga)} para ${ord(p)} opção`+(o?` (${sala(o.salaId).nome} virou ${ord(antiga)})`:''));
+}
+function alternarAuto(eid){
+  const e=escolha(eid); if(travada(e)) return toast('Esta opção está em turma fechada.');
+  e.auto=!e.auto;
+  commit(`${nomeDe(e)}: admissão automática ${e.auto?'ativada':'removida'} em ${sala(e.salaId).nome}`);
+}
+function fecharTurma(sid){
+  const s=sala(sid), n=daSala(sid).length;
+  if(n>s.vagas) return toast(`${s.nome} tem ${n} alunos para ${s.vagas} vagas. Remaneje ${n-s.vagas} antes de fechar.`);
+  s.fechada=true; commit(`Turma ${s.nome} fechada com ${n} aluno(s)`);
+}
+function reabrirTurma(sid){const s=sala(sid); s.fechada=false; commit(`Turma ${s.nome} reaberta`)}
+
+/* ---------- persistência ---------- */
+let salvando=false, pendente=false;
+function commit(msg){
+  S.historico.push({t:new Date().toISOString(),msg});
+  if(S.historico.length>800) S.historico=S.historico.slice(-800);
+  render(); salvar();
+}
+const CHAVE_LOCAL='quadro-estagios-psicologia-v1';
+let modoLocal=false;
+function lerLocal(){
+  try{const t=localStorage.getItem(CHAVE_LOCAL); if(t) S=normalizar(JSON.parse(t)); return true}catch(_){return false}
+}
+function gravarLocal(){
+  try{localStorage.setItem(CHAVE_LOCAL,JSON.stringify(S));status('Salvo neste navegador às '+hora(new Date()))}
+  catch(_){status('Não foi possível salvar neste navegador');toast('O navegador recusou salvar. Exporte uma cópia de segurança para não perder as alterações.')}
+}
+async function salvar(){
+  if(modoLocal){if(!semBanco)gravarLocal();else status('Sem armazenamento: alterações não são salvas');return}
+  if(!ref)return;
+  if(salvando){pendente=true;return}
+  salvando=true; status('Salvando…');
+  try{ await ref.set(JSON.parse(JSON.stringify(S))); status('Salvo às '+hora(new Date())) }
+  catch(e){ status('Erro ao salvar'); toast(e&&e.code==='quota_exceeded'?'O banco está cheio: apague o histórico antigo.':'Não foi possível salvar: '+(e&&e.message||'erro desconhecido')) }
+  salvando=false; if(pendente){pendente=false; salvar()}
+}
+function status(t){$('#status').textContent=t}
+const hora=d=>d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+function normalizar(d){
+  const s=Object.assign(vazio(),JSON.parse(JSON.stringify(d||{})));
+  ['salas','alunos','escolhas','historico'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});
+  return s;
+}
+
+/* ---------- render ---------- */
+let arrastando=null;
+function render(){
+  renderAvisos();
+  $('#acoes').hidden=!editavel||!carregado;
+  const q=$('#quadro'); q.textContent='';
+  if(!carregado){q.innerHTML='<div class="vazio-geral"><h2>Carregando o quadro…</h2><p>Buscando salas e alunos salvos.</p></div>';return}
+  if(!S.salas.length){
+    q.innerHTML=`<div class="vazio-geral"><h2>Nenhuma sala cadastrada</h2><p>Crie as salas de estágio (cada uma pertence a uma das quatro áreas). Depois cadastre os alunos com a 1ª, 2ª e 3ª opção.</p>${editavel?'<div class="linha-acoes"><button class="btn primary" id="bt-sala2">Criar primeira sala</button><button class="btn" id="bt-exemplo">Carregar dados de exemplo</button></div>':''}</div>`;
+    const b=$('#bt-sala2'); if(b) b.onclick=()=>abrirSala();
+    const bx=$('#bt-exemplo'); if(bx) bx.onclick=()=>{S=gerarExemplo();commit('Dados de exemplo carregados (24 alunos fictícios, 8 salas)')};
+    return;
+  }
+  const termo=$('#busca').value.trim().toLocaleLowerCase('pt-BR');
+  for(const a of AREAS){
+    const salas=S.salas.filter(s=>s.area===a.id).sort((x,y)=>x.nome.localeCompare(y.nome,'pt-BR'));
+    const g=document.createElement('section'); g.className='area'; g.style.setProperty('--ac',a.cor);
+    const tot=salas.reduce((n,s)=>n+s.vagas,0), ocup=salas.reduce((n,s)=>n+daSala(s.id).length,0);
+    g.innerHTML=`<div class="area-titulo">${a.nome} <small>${ocup} inscrições · ${tot} vagas</small></div>`;
+    const cols=document.createElement('div'); cols.className='cols'; g.appendChild(cols);
+    if(!salas.length) cols.innerHTML='<div class="area-vazia">Nenhuma sala nesta área.</div>';
+    for(const s of salas) cols.appendChild(coluna(s,termo));
+    q.appendChild(g);
+  }
+  if(modalAtual&&modalAtual.refresh) modalAtual.refresh();
+}
+function coluna(s,termo){
+  const lista=daSala(s.id), n=lista.length;
+  const c=document.createElement('div'); c.className='col'+(s.fechada?' fechada':''); c.dataset.sala=s.id;
+  c.innerHTML=`<div class="col-head">
+    <div class="linha"><button class="col-nome" title="Editar sala">${esc(s.nome)}</button>
+      <span class="pill ${s.fechada?'fechada':'aberta'}">${s.fechada?'🔒 Fechada':'Aberta'}</span></div>
+    <div class="linha"><span class="vagas ${n>s.vagas?'excede':''}">${n}/${s.vagas} vagas${n>s.vagas?` · +${n-s.vagas}`:''}</span>
+      ${editavel?(s.fechada?'<button class="btn sm" data-a="reabrir">Reabrir</button>':'<button class="btn sm" data-a="fechar">Fechar turma</button>'):''}</div></div>`;
+  c.querySelector('.col-nome').onclick=()=>editavel&&abrirSala(s.id);
+  const bf=c.querySelector('[data-a=fechar]'); if(bf) bf.onclick=()=>confirmar(`Fechar a turma ${s.nome}?`,`As ${n} opções desta turma serão consideradas contempladas e ficam travadas. Os alunos ainda podem ter as outras opções movidas.`,'Fechar turma',()=>fecharTurma(s.id));
+  const br=c.querySelector('[data-a=reabrir]'); if(br) br.onclick=()=>confirmar(`Reabrir a turma ${s.nome}?`,'As opções desta turma deixam de ser contempladas e voltam a poder ser movidas.','Reabrir',()=>reabrirTurma(s.id));
+  const ul=document.createElement('ul'); ul.className='lista';
+  lista.forEach((e,i)=>{
+    if(i===s.vagas && !s.fechada){const li=document.createElement('li');li.className='corte';li.textContent='corte · remanejar';ul.appendChild(li)}
+    ul.appendChild(cartao(e,i,s,termo));
+  });
+  c.appendChild(ul);
+  c.addEventListener('dragover',ev=>{if(!arrastando)return; if(!motivoMover(escolha(arrastando),s.id)){ev.preventDefault();c.classList.add('hover-drop')}});
+  c.addEventListener('dragleave',ev=>{if(!c.contains(ev.relatedTarget))c.classList.remove('hover-drop')});
+  c.addEventListener('drop',ev=>{ev.preventDefault();c.classList.remove('hover-drop');const id=arrastando;arrastando=null;limparDrop();if(id)mover(id,s.id)});
+  return c;
+}
+function cartao(e,i,s,termo){
+  const li=document.createElement('li'); const lock=s.fechada;
+  li.className='card'+(lock?' travado':'')+(!lock&&i>=s.vagas?' abaixo':'');
+  const nome=nomeDe(e);
+  if(termo){ if(nome.toLocaleLowerCase('pt-BR').includes(termo)) li.classList.add('realce'); else li.classList.add('apagado') }
+  const pontos=[1,2,3].map(p=>{const o=doAluno(e.alunoId).find(x=>x.prio===p); if(!o) return '';
+    const cls='ponto'+(contemplado(o)?' ok':'')+(o.id===e.id?' aqui':'');
+    return `<span class="${cls}" title="${ord(p)}: ${esc(sala(o.salaId)?.nome)}${contemplado(o)?' (contemplada)':''}"></span>`}).join('');
+  li.innerHTML=`<span class="pos">${i+1}</span><span class="nome">${esc(nome)}<span class="pontos">${pontos}</span></span>
+    <span class="badges">${e.auto?'<span class="auto" title="Admissão automática">AUTO</span>':''}<span class="prio p${e.prio}">${ord(e.prio)}</span>${lock?'<span class="cadeado" title="Turma fechada">🔒</span>':''}</span>`;
+  li.tabIndex=0; li.setAttribute('role','button'); li.setAttribute('aria-label',`${nome}, ${ord(e.prio)} opção${e.auto?', admissão automática':''}`);
+  li.onclick=()=>abrirAluno(e.id);
+  li.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();abrirAluno(e.id)}};
+  if(editavel&&!lock){
+    li.draggable=true;
+    li.addEventListener('dragstart',ev=>{arrastando=e.id;ev.dataTransfer.effectAllowed='move';try{ev.dataTransfer.setData('text/plain',e.id)}catch(_){}
+      document.querySelectorAll('.col').forEach(c=>{const ok=!motivoMover(e,c.dataset.sala);if(c.dataset.sala!==e.salaId)c.classList.add(ok?'ok-drop':'bad-drop')})});
+    li.addEventListener('dragend',()=>{arrastando=null;limparDrop()});
+  }
+  return li;
+}
+function limparDrop(){document.querySelectorAll('.col').forEach(c=>c.classList.remove('ok-drop','bad-drop','hover-drop'))}
+function renderAvisos(){
+  const a=$('#avisos'); a.textContent='';
+  if(semBanco){a.insertAdjacentHTML('beforeend','<div class="aviso"><span>Este navegador não permite salvar dados (janela anônima ou dados bloqueados). Você pode usar o quadro, mas exporte uma cópia de segurança antes de fechar.</span></div>')}
+  else if(modoLocal&&carregado){a.insertAdjacentHTML('beforeend','<div class="aviso"><span>Os dados ficam salvos <b>neste navegador, neste computador</b>. Para levar para outro computador ou se proteger de perdas, use Exportar → Cópia de segurança.</span></div>')}
+  if(carregado&&!editavel){a.insertAdjacentHTML('beforeend','<div class="aviso"><span>Modo de leitura: só o administrador pode alterar o quadro.</span></div>')}
+  if(carregado&&S.exemplo&&editavel){
+    const d=document.createElement('div');d.className='aviso';
+    d.innerHTML='<span><b>Dados de exemplo.</b> Os nomes e salas abaixo são fictícios, só para você testar. Quando quiser começar de verdade, apague tudo.</span><button class="btn sm danger">Apagar exemplo e começar</button>';
+    d.querySelector('button').onclick=()=>confirmar('Apagar todos os dados de exemplo?','Salas, alunos e histórico serão removidos. O quadro fica vazio.','Apagar tudo',()=>{S=vazio();commit('Dados de exemplo apagados')});
+    a.appendChild(d);
+  }
+}
+
+/* ---------- modais ---------- */
+function abrirModal(html,{largo=false,setup,refresh}={}){
+  fecharModal();
+  const ov=document.createElement('div'); ov.className='overlay';
+  ov.innerHTML=`<div class="modal${largo?' largo':''}" role="dialog" aria-modal="true">${html}</div>`;
+  ov.addEventListener('mousedown',ev=>{if(ev.target===ov)fecharModal()});
+  ov.querySelectorAll('.fechar-x').forEach(b=>b.onclick=fecharModal);
+  $('#modal-root').appendChild(ov);
+  modalAtual={el:ov.firstElementChild,refresh:null};
+  if(setup) setup(modalAtual.el);
+  if(refresh) modalAtual.refresh=()=>refresh(modalAtual.el);
+  const f=ov.querySelector('input,select,button:not(.fechar-x)'); if(f) f.focus();
+}
+function fecharModal(){$('#modal-root').textContent='';modalAtual=null}
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&modalAtual)fecharModal()});
+const cab=t=>`<div class="modal-head"><h2>${t}</h2><button class="fechar-x" aria-label="Fechar">×</button></div>`;
+
+function confirmar(titulo,texto,rotulo,acao){
+  abrirModal(`${cab(esc(titulo))}<p class="msg">${esc(texto)}</p><div class="linha-acoes"><button class="btn primary" id="cf-ok">${esc(rotulo)}</button><button class="btn" id="cf-no">Cancelar</button></div>`,
+    {setup:m=>{m.querySelector('#cf-ok').onclick=()=>{fecharModal();acao()};m.querySelector('#cf-no').onclick=fecharModal}});
+}
+
+/* Aluno (clique no nome) */
+function abrirAluno(eid){
+  abrirModal('<div id="al"></div>',{setup:m=>desenhaAluno(m,eid),refresh:m=>{if(escolha(eid))desenhaAluno(m,eid);else fecharModal()}});
+}
+function desenhaAluno(m,eid){
+  const e=escolha(eid); const al=aluno(e.alunoId); const s=sala(e.salaId); const lock=travada(e);
+  const ops=doAluno(al.id);
+  const box=m.querySelector('#al');
+  const salasOpc=S.salas.slice().sort((a,b)=>a.area.localeCompare(b.area)||a.nome.localeCompare(b.nome,'pt-BR')).map(x=>{
+    const r=motivoMover(e,x.id); return `<option value="${x.id}" ${r?'disabled':''}>${esc(areaPor(x.area).nome)} · ${esc(x.nome)}${r&&x.id!==e.salaId?' (indisponível)':''}${x.id===e.salaId?' (atual)':''}</option>`}).join('');
+  box.innerHTML=`${cab(esc(al.nome))}
+   <p class="msg">${lock?'<span class="msg ok">🔒 Opção contemplada em turma fechada. Não pode mais ser alterada.</span>':`Você está vendo a ${ord(e.prio)} opção: <b>${esc(s.nome)}</b> (${areaPor(s.area).nome}).`}</p>
+   <div class="secao"><div class="rot">Opções do aluno</div><ul class="opcoes">${ops.map(o=>{const so=sala(o.salaId);return `<li class="${o.id===e.id?'atual':''}" style="--ac:${areaPor(so.area).cor}">
+      <span class="prio p${o.prio}">${ord(o.prio)}</span><span><b>${esc(so.nome)}</b> <span class="area-tag">${areaPor(so.area).nome}</span>${o.auto?' <span class="auto">AUTO</span>':''}</span>
+      <span class="msg ${contemplado(o)?'ok':''}">${contemplado(o)?'Contemplada':'Pendente'}</span></li>`}).join('')}</ul></div>
+   ${editavel?`<div class="secao"><div class="rot">Trocar esta opção por</div><div class="linha-acoes">${[1,2,3].map(p=>{const r=motivoPrio(e,p);return `<button class="btn ${p===e.prio?'primary':''}" data-p="${p}" ${r?'disabled':''} title="${esc(r||'')}">${ord(p)} opção${p===e.prio?' (atual)':''}</button>`}).join('')}</div>
+     <p class="msg">A opção que hoje ocupa a prioridade escolhida troca de lugar com esta, e as duas listas são reordenadas.</p></div>
+   <div class="secao"><div class="rot">Admissão automática</div><label class="check"><input type="checkbox" id="al-auto" ${e.auto?'checked':''} ${lock?'disabled':''}> Admissão automática em ${esc(s.nome)}</label></div>
+   <div class="secao"><div class="rot">Mover para outra sala</div><div class="linha-acoes"><select id="al-dest" ${lock?'disabled':''}>${salasOpc}</select><button class="btn" id="al-mover" ${lock?'disabled':''}>Mover</button></div>
+     <p class="msg">Também dá para arrastar o nome direto para outra coluna.</p></div>
+   <div class="secao"><div class="rot">Aluno</div><div class="linha-acoes"><input type="text" id="al-nome" value="${esc(al.nome)}" aria-label="Nome do aluno"><button class="btn" id="al-ren">Renomear</button><button class="btn danger" id="al-del">Remover aluno</button></div></div>`:''}`;
+  box.querySelector('.fechar-x').onclick=fecharModal;
+  if(!editavel) return;
+  box.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>trocarPrio(eid,+b.dataset.p));
+  box.querySelector('#al-auto').onchange=()=>alternarAuto(eid);
+  const sel=box.querySelector('#al-dest'); sel.value=e.salaId;
+  box.querySelector('#al-mover').onclick=()=>{if(sel.value!==e.salaId)mover(eid,sel.value)};
+  box.querySelector('#al-ren').onclick=()=>{const v=box.querySelector('#al-nome').value.trim(); if(!v)return toast('Digite um nome.'); if(v===al.nome)return; const ant=al.nome; al.nome=v; commit(`Aluno renomeado: ${ant} → ${v}`)};
+  box.querySelector('#al-del').onclick=()=>{
+    if(ops.some(travada)) return toast('Este aluno tem opção em turma fechada. Reabra a turma antes de removê-lo.');
+    confirmar(`Remover ${al.nome}?`,'O aluno e as três opções dele saem do quadro.','Remover',()=>{S.escolhas=S.escolhas.filter(x=>x.alunoId!==al.id);S.alunos=S.alunos.filter(x=>x.id!==al.id);commit(`Aluno removido: ${al.nome}`)});
+  };
+}
+
+/* Novo aluno */
+function abrirNovoAluno(){
+  if(!S.salas.length) return toast('Crie pelo menos uma sala antes de cadastrar alunos.');
+  const opts=['<option value="">Escolha a sala…</option>'].concat(AREAS.map(a=>{const ss=S.salas.filter(s=>s.area===a.id).sort((x,y)=>x.nome.localeCompare(y.nome,'pt-BR'));
+    return ss.length?`<optgroup label="${a.nome}">${ss.map(s=>`<option value="${s.id}" ${s.fechada?'disabled':''}>${esc(s.nome)}${s.fechada?' (fechada)':''}</option>`).join('')}</optgroup>`:''})).join('');
+  abrirModal(`${cab('Novo aluno')}
+   <div class="campo"><label for="na-nome">Nome</label><input type="text" id="na-nome" autocomplete="off"></div>
+   <div class="grade3">${[1,2,3].map(p=>`<span class="prio p${p}">${ord(p)}</span><select id="na-s${p}" aria-label="${ord(p)} opção">${opts}</select><label class="check"><input type="checkbox" id="na-a${p}"> AUTO</label>`).join('')}</div>
+   <p class="msg" id="na-msg">As três opções precisam ser de áreas diferentes. Marque AUTO nas opções com admissão automática.</p>
+   <div class="linha-acoes"><button class="btn primary" id="na-ok">Adicionar</button><button class="btn" id="na-mais">Adicionar e cadastrar outro</button></div>`,
+  {setup:m=>{
+    const salvarAluno=(outro)=>{
+      const nome=m.querySelector('#na-nome').value.trim(); const msg=m.querySelector('#na-msg');
+      const picks=[1,2,3].map(p=>({p,sid:m.querySelector('#na-s'+p).value,auto:m.querySelector('#na-a'+p).checked}));
+      const erro=t=>{msg.textContent=t;msg.className='msg erro'};
+      if(!nome) return erro('Digite o nome do aluno.');
+      if(S.alunos.some(a=>a.nome.toLocaleLowerCase('pt-BR')===nome.toLocaleLowerCase('pt-BR'))) return erro('Já existe um aluno com esse nome.');
+      if(picks.some(x=>!x.sid)) return erro('Escolha uma sala para cada uma das três opções.');
+      const areas=picks.map(x=>sala(x.sid).area); if(new Set(areas).size<3) return erro('As três opções precisam ser de áreas diferentes.');
+      const aid=uid(); S.alunos.push({id:aid,nome});
+      picks.forEach(x=>S.escolhas.push({id:uid(),alunoId:aid,salaId:x.sid,prio:x.p,auto:x.auto,salaOriginal:x.sid,prioOriginal:x.p}));
+      commit(`Aluno cadastrado: ${nome} (${picks.map(x=>ord(x.p)+' '+sala(x.sid).nome).join(', ')})`);
+      if(outro){abrirNovoAluno();toast(nome+' adicionado.')} else fecharModal();
+    };
+    m.querySelector('#na-ok').onclick=()=>salvarAluno(false);
+    m.querySelector('#na-mais').onclick=()=>salvarAluno(true);
+  }});
+}
+
+/* Sala */
+function abrirSala(sid){
+  const s=sid?sala(sid):null; const n=s?daSala(s.id).length:0;
+  abrirModal(`${cab(s?'Editar sala':'Nova sala')}
+   <div class="campo"><label for="sl-nome">Nome da sala</label><input type="text" id="sl-nome" value="${esc(s?s.nome:'')}" placeholder="Ex.: Clínica – Prof.ª Ana, terça"></div>
+   <div class="campo"><label for="sl-area">Área</label><select id="sl-area" ${n?'disabled':''}>${AREAS.map(a=>`<option value="${a.id}" ${s&&s.area===a.id?'selected':''}>${a.nome}</option>`).join('')}</select>${n?'<span class="msg">A área não pode mudar enquanto houver alunos na sala.</span>':''}</div>
+   <div class="campo"><label for="sl-vagas">Vagas</label><input type="number" id="sl-vagas" min="1" max="60" value="${s?s.vagas:VAGAS_PADRAO}" style="width:110px"></div>
+   <p class="msg" id="sl-msg"></p>
+   <div class="linha-acoes"><button class="btn primary" id="sl-ok">${s?'Salvar':'Criar sala'}</button>${s?`<button class="btn danger" id="sl-del" ${n?'disabled title="Remova ou mova os alunos antes"':''}>Excluir sala</button>`:''}</div>`,
+  {setup:m=>{
+    m.querySelector('#sl-ok').onclick=()=>{
+      const nome=m.querySelector('#sl-nome').value.trim(), area=m.querySelector('#sl-area').value, vagas=parseInt(m.querySelector('#sl-vagas').value,10);
+      const msg=m.querySelector('#sl-msg'); const erro=t=>{msg.textContent=t;msg.className='msg erro'};
+      if(!nome) return erro('Digite o nome da sala.');
+      if(!(vagas>0)) return erro('Informe o número de vagas.');
+      if(S.salas.some(x=>x.id!==sid&&x.nome.toLocaleLowerCase('pt-BR')===nome.toLocaleLowerCase('pt-BR'))) return erro('Já existe uma sala com esse nome.');
+      if(s&&s.fechada&&vagas<n) return erro('A turma fechada tem mais alunos que isso.');
+      if(s){const mud=[];if(s.nome!==nome)mud.push(`nome ${s.nome} → ${nome}`);if(s.vagas!==vagas)mud.push(`vagas ${s.vagas} → ${vagas}`);if(!n&&s.area!==area)mud.push(`área → ${areaPor(area).nome}`);
+        s.nome=nome;s.vagas=vagas;if(!n)s.area=area; fecharModal(); if(mud.length)commit(`Sala editada: ${mud.join(', ')}`);}
+      else{S.salas.push({id:uid(),nome,area,vagas,fechada:false});fecharModal();commit(`Sala criada: ${nome} (${areaPor(area).nome}, ${vagas} vagas)`)}
+    };
+    const d=m.querySelector('#sl-del'); if(d) d.onclick=()=>{S.salas=S.salas.filter(x=>x.id!==sid);fecharModal();commit(`Sala excluída: ${s.nome}`)};
+  }});
+}
+
+/* Histórico */
+function abrirHistorico(){
+  const f=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  const h=S.historico.slice().reverse();
+  abrirModal(`${cab('Histórico de alterações')}
+   <p class="msg">${h.length} registro(s), do mais recente para o mais antigo.</p>
+   ${h.length?`<ul class="hist">${h.map(x=>`<li><time>${f(x.t)}</time><span>${esc(x.msg)}</span></li>`).join('')}</ul>`:'<p class="msg">Nenhuma alteração registrada ainda.</p>'}`,{largo:true});
+}
+
+/* ---------- análise ---------- */
+function calcularAnalise(){
+  const E=S.escolhas, cont=E.filter(contemplado);
+  const porPrio=[1,2,3].map(p=>{const t=E.filter(e=>e.prio===p), c=t.filter(contemplado);return {p,total:t.length,cont:c.length,auto:c.filter(e=>e.auto).length}});
+  const porAluno=[0,1,2,3].map(k=>S.alunos.filter(a=>doAluno(a.id).filter(contemplado).length===k).length);
+  const autoT=E.filter(e=>e.auto), autoC=autoT.filter(contemplado);
+  const remanejados=E.filter(e=>e.salaOriginal&&e.salaOriginal!==e.salaId);
+  const prioAlterada=E.filter(e=>e.prioOriginal&&e.prioOriginal!==e.prio);
+  const salas=S.salas.slice().sort((a,b)=>a.area.localeCompare(b.area)||a.nome.localeCompare(b.nome,'pt-BR')).map(s=>{const l=daSala(s.id);
+    return {s,n:l.length,p1:l.filter(e=>e.prio===1).length,p2:l.filter(e=>e.prio===2).length,p3:l.filter(e=>e.prio===3).length,auto:l.filter(e=>e.auto).length}});
+  const fechadas=S.salas.filter(s=>s.fechada).length;
+  return {E,cont,porPrio,porAluno,autoT,autoC,remanejados,prioAlterada,salas,fechadas};
+}
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'–';
+function abrirAnalise(){
+  const A=calcularAnalise();
+  abrirModal(`${cab('Análise da distribuição')}
+   <p class="msg">Uma opção conta como <b>contemplada</b> quando a turma dela está fechada.</p>
+   <div class="kpis">
+     <div class="kpi"><b>${S.alunos.length}</b><span>alunos</span></div>
+     <div class="kpi"><b>${A.cont.length}<small style="font-size:.9rem;color:var(--muted)">/${A.E.length}</small></b><span>opções contempladas</span></div>
+     <div class="kpi"><b>${A.fechadas}<small style="font-size:.9rem;color:var(--muted)">/${S.salas.length}</small></b><span>turmas fechadas</span></div>
+     <div class="kpi"><b>${A.porAluno[3]}</b><span>alunos com os 3 estágios definidos</span></div>
+   </div>
+   <div class="secao"><div class="rot">Contemplados por opção</div><div class="tabela-wrap"><table>
+     <thead><tr><th>Opção</th><th class="num">Inscrições</th><th class="num">Contempladas</th><th class="num">%</th><th class="num">Com AUTO</th></tr></thead>
+     <tbody>${A.porPrio.map(r=>`<tr><td><span class="prio p${r.p}">${ord(r.p)}</span> opção</td><td class="num">${r.total}</td><td class="num">${r.cont}</td><td class="num">${pct(r.cont,r.total)}</td><td class="num">${r.auto}</td></tr>`).join('')}
+     <tr><td>Admissão automática</td><td class="num">${A.autoT.length}</td><td class="num">${A.autoC.length}</td><td class="num">${pct(A.autoC.length,A.autoT.length)}</td><td class="num">–</td></tr></tbody></table></div></div>
+   <div class="secao"><div class="rot">Alunos por estágios garantidos</div><div class="tabela-wrap"><table>
+     <thead><tr><th>Estágios contemplados</th><th class="num">Alunos</th><th class="num">%</th></tr></thead>
+     <tbody>${[3,2,1,0].map(k=>`<tr><td>${k} de 3</td><td class="num">${A.porAluno[k]}</td><td class="num">${pct(A.porAluno[k],S.alunos.length)}</td></tr>`).join('')}</tbody></table></div></div>
+   <div class="secao"><div class="rot">Mudanças em relação à inscrição original</div>
+     <p class="msg">${A.remanejados.length} opção(ões) remanejada(s) para outra sala · ${A.prioAlterada.length} opção(ões) com prioridade trocada.</p></div>
+   <div class="secao"><div class="rot">Por sala</div><div class="tabela-wrap"><table>
+     <thead><tr><th>Sala</th><th>Área</th><th class="num">Alunos/vagas</th><th class="num">1ª</th><th class="num">2ª</th><th class="num">3ª</th><th class="num">AUTO</th><th>Situação</th></tr></thead>
+     <tbody>${A.salas.map(r=>`<tr><td>${esc(r.s.nome)}</td><td>${areaPor(r.s.area).nome}</td><td class="num">${r.n}/${r.s.vagas}</td><td class="num">${r.p1}</td><td class="num">${r.p2}</td><td class="num">${r.p3}</td><td class="num">${r.auto}</td><td>${r.s.fechada?'Fechada':(r.n>r.s.vagas?`Excede ${r.n-r.s.vagas}`:'Aberta')}</td></tr>`).join('')}</tbody></table></div></div>`,{largo:true});
+}
+
+/* ---------- exportação ---------- */
+const csvCel=v=>{const s=String(v??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+const csv=linhas=>'﻿'+linhas.map(l=>l.map(csvCel).join(';')).join('\r\n');
+function csvResultado(){
+  const L=[['Sala','Área','Vagas','Situação da turma','Posição','Aluno','Opção','Admissão automática','Situação','Sala original','Opção original']];
+  S.salas.slice().sort((a,b)=>a.area.localeCompare(b.area)||a.nome.localeCompare(b.nome,'pt-BR')).forEach(s=>daSala(s.id).forEach((e,i)=>L.push([
+    s.nome,areaPor(s.area).nome,s.vagas,s.fechada?'Fechada':'Aberta',i+1,nomeDe(e),ord(e.prio),e.auto?'Sim':'Não',
+    s.fechada?'Contemplado':(i<s.vagas?'Dentro das vagas':'Abaixo do corte'),sala(e.salaOriginal)?.nome||'',e.prioOriginal?ord(e.prioOriginal):''])));
+  return csv(L);
+}
+function csvAlunos(){
+  const L=[['Aluno','1ª opção','Área','Situação','2ª opção','Área','Situação','3ª opção','Área','Situação','Contempladas']];
+  S.alunos.slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).forEach(a=>{const ops=doAluno(a.id);const r=[a.nome];
+    [1,2,3].forEach(p=>{const o=ops.find(x=>x.prio===p);const s=o&&sala(o.salaId);r.push(s?s.nome+(o.auto?' (AUTO)':''):'',s?areaPor(s.area).nome:'',o?(contemplado(o)?'Contemplada':'Pendente'):'')});
+    r.push(ops.filter(contemplado).length);L.push(r)});
+  return csv(L);
+}
+function csvAnalise(){
+  const A=calcularAnalise();const L=[['Indicador','Valor']];
+  L.push(['Alunos',S.alunos.length],['Opções contempladas',A.cont.length+' de '+A.E.length],['Turmas fechadas',A.fechadas+' de '+S.salas.length]);
+  A.porPrio.forEach(r=>L.push([`${ord(r.p)} opção contemplada`,`${r.cont} de ${r.total} (${pct(r.cont,r.total)})`]));
+  L.push(['Admissão automática contemplada',`${A.autoC.length} de ${A.autoT.length}`]);
+  [3,2,1,0].forEach(k=>L.push([`Alunos com ${k} de 3 contemplados`,A.porAluno[k]]));
+  L.push(['Opções remanejadas',A.remanejados.length],['Opções com prioridade trocada',A.prioAlterada.length]);
+  return csv(L);
+}
+function csvHistorico(){return csv([['Data e hora','Alteração']].concat(S.historico.map(h=>[new Date(h.t).toLocaleString('pt-BR'),h.msg])))}
+function abrirExportar(){
+  const d=new Date().toISOString().slice(0,10);
+  const itens=[['res','Resultado por sala','Uma linha por aluno em cada sala, com posição e situação.',`estagios-por-sala-${d}.csv`,csvResultado],
+    ['alu','Resultado por aluno','Uma linha por aluno com as três opções.',`estagios-por-aluno-${d}.csv`,csvAlunos],
+    ['ana','Análise','Contemplados por opção e por aluno.',`estagios-analise-${d}.csv`,csvAnalise],
+    ['his','Histórico','Todas as alterações registradas.',`estagios-historico-${d}.csv`,csvHistorico],
+    ['bkp','Cópia de segurança (JSON)','Todos os dados do quadro.',`estagios-backup-${d}.json`,()=>JSON.stringify(S,null,1)]];
+  abrirModal(`${cab('Exportar')}
+   <p class="msg">Os arquivos CSV abrem no Excel ou no Google Planilhas (separador ponto e vírgula).</p>
+   ${itens.map(([id,t,desc])=>`<div class="linha-acoes" style="justify-content:space-between"><span><b>${t}</b><br><span class="msg">${desc}</span></span><button class="btn" data-x="${id}">${downloads?'Baixar':'Mostrar'}</button></div>`).join('')}
+   ${editavel?`<div class="secao"><div class="rot">Restaurar</div><div class="linha-acoes"><label class="btn" for="ex-file">Restaurar cópia de segurança…</label><input type="file" id="ex-file" accept=".json,application/json" hidden></div><p class="msg">Substitui todo o quadro atual pelo conteúdo do arquivo.</p></div>`:''}
+   <div id="ex-txt"></div>`,
+  {setup:m=>{
+   const fi=m.querySelector('#ex-file');
+   if(fi) fi.onchange=()=>{const f=fi.files[0]; if(!f)return; f.text().then(t=>{
+     let d; try{d=JSON.parse(t)}catch(_){return toast('Arquivo inválido: não é um JSON.')}
+     if(!d||!Array.isArray(d.salas)||!Array.isArray(d.alunos)||!Array.isArray(d.escolhas)) return toast('Este arquivo não é uma cópia de segurança do quadro.');
+     confirmar('Restaurar cópia de segurança?',`O quadro atual será substituído por ${d.salas.length} sala(s) e ${d.alunos.length} aluno(s) do arquivo.`,'Restaurar',()=>{S=normalizar(d);commit('Cópia de segurança restaurada: '+f.name)});
+   })};
+   m.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{
+    const it=itens.find(x=>x[0]===b.dataset.x); const conteudo=it[4]();
+    if(downloads){try{await downloads.save({filename:it[3],data:conteudo});return}catch(e){if(e&&(e.code==='cancelled'||e.code==='declined'))return}}
+    else if(!window.claude){const url=URL.createObjectURL(new Blob([conteudo],{type:it[3].endsWith('.json')?'application/json':'text/csv;charset=utf-8'}));
+      const a=document.createElement('a');a.href=url;a.download=it[3];document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);return}
+    const box=m.querySelector('#ex-txt'); box.innerHTML=`<p class="msg">Copie o conteúdo abaixo e cole num arquivo <b>${esc(it[3])}</b>.</p><textarea class="export-txt" readonly></textarea><button class="btn sm" id="ex-cp">Copiar</button>`;
+    const ta=box.querySelector('textarea'); ta.value=conteudo.replace(/^﻿/,'');
+    box.querySelector('#ex-cp').onclick=()=>{navigator.clipboard.writeText(ta.value).then(()=>toast('Copiado.'),()=>{ta.select()})};
+  })}});
+}
+
+/* ---------- dados de exemplo ---------- */
+function gerarExemplo(){
+  let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  const salas=[['Escolar – Turma A','escolar',8],['Escolar – Turma B','escolar',9],['Social – Turma A','social',8],['Social – Turma B','social',8],['Clínica – Turma A','clinica',9],['Clínica – Turma B','clinica',8],['Clínica – Turma C','clinica',8],['Organizacional – Turma A','org',9]]
+    .map(([nome,area,vagas])=>({id:uid(),nome,area,vagas,fechada:false}));
+  const nomes=['Ana Beatriz','Bruno Lima','Camila Rocha','Daniel Souza','Eduarda Melo','Felipe Nunes','Gabriela Costa','Heitor Alves','Isabela Torres','João Pedro','Larissa Dias','Mateus Ribeiro','Natália Gomes','Otávio Martins','Paula Ferreira','Rafael Barros','Sofia Cardoso','Thiago Pires','Valentina Reis','Vinícius Teixeira','Yasmin Moreira','Lucas Araújo','Mariana Freitas','Pedro Henrique'];
+  const peso={clinica:5,escolar:3,social:2,org:2}; const alunos=[],escolhas=[];
+  nomes.forEach((n,i)=>{const id=uid(); alunos.push({id,nome:n+' (exemplo)'});
+    let areas=['escolar','social','clinica','org']; const ordem=[];
+    while(ordem.length<3){const tot=areas.reduce((s,a)=>s+peso[a],0);let r=rnd()*tot;const a=areas.find(a=>(r-=peso[a])<0)||areas[0];ordem.push(a);areas=areas.filter(x=>x!==a)}
+    const autoN=i%6===0?3:(i%6===3?2:0);
+    ordem.forEach((a,j)=>{const op=salas.filter(x=>x.area===a);const s=op[Math.floor(rnd()*op.length)];
+      escolhas.push({id:uid(),alunoId:id,salaId:s.id,prio:j+1,auto:j<autoN,salaOriginal:s.id,prioOriginal:j+1})})});
+  return {exemplo:true,salas,alunos,escolhas,historico:[]};
+}
+
+/* ---------- utilidades ---------- */
+let toastT=null;
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,4200)}
+
+$('#bt-sala').onclick=()=>abrirSala();
+$('#bt-aluno').onclick=abrirNovoAluno;
+$('#bt-analise').onclick=abrirAnalise;
+$('#bt-hist').onclick=abrirHistorico;
+$('#bt-export').onclick=abrirExportar;
+$('#busca').oninput=render;
+
+/* ---------- inicialização ---------- */
+render();
+(async()=>{
+  const c=window.claude;
+  const [db,user,dl]=await Promise.all([c?.use?.('db'),c?.use?.('user'),c?.use?.('downloads')].map(p=>Promise.resolve(p).catch(()=>null)));
+  downloads=dl||null;
+  if(user){try{editavel=await user.canEdit()}catch(_){editavel=true}}
+  if(!db){modoLocal=true;semBanco=!lerLocal();carregado=true;status(semBanco?'Sem armazenamento: alterações não são salvas':'Salvo neste navegador');render();return}
+  ref=db.doc('quadro/estado');
+  const timer=setTimeout(()=>{if(!carregado)status('O banco ainda não respondeu; os dados podem estar desatualizados.')},10000);
+  ref.onSnapshot(snap=>{
+    if(!snap.metadata.fromCache) clearTimeout(timer);
+    if(snap.metadata.hasPendingWrites||salvando||pendente) return;
+    S=snap.exists?normalizar(snap.data()):vazio();
+    carregado=true; if(!snap.metadata.fromCache) status('Atualizado às '+hora(new Date()));
+    render();
+  },err=>{clearTimeout(timer);carregado=true;status('Erro de conexão: '+(err&&err.message||''));render()});
+})();
+</script>
+</body>
+</html>
