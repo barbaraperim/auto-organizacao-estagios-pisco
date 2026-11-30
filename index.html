@@ -172,7 +172,7 @@ if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)
 <header class="top">
   <div class="titulo">
     <h1>Quadro de Estágios</h1>
-    <p>Psicologia · 3 estágios por aluno, sem repetir área</p>
+    <p>Psicologia · 1 a 3 estágios por aluno, sem repetir área</p>
   </div>
   <div class="tema" role="group" aria-label="Tema de cores">
     <button data-tema="light">☀ Claro</button><button data-tema="dark">☾ Escuro</button><button data-tema="auto">Automático</button>
@@ -244,6 +244,7 @@ function mover(eid,destId){
   const de=sala(e.salaId).nome; e.salaId=destId;
   commit(`${nomeDe(e)}: ${ord(e.prio)} opção movida de ${de} para ${sala(destId).nome}`);
 }
+const proxPrio=ops=>[1,2,3].find(p=>!ops.some(o=>o.prio===p))||3;
 function motivoPrio(e,p){
   if(e.prio===p) return 'Já é a '+ord(p)+' opção.';
   if(travada(e)) return 'Esta opção está em turma fechada.';
@@ -493,12 +494,13 @@ function desenhaAluno(m,eid){
    <div class="secao"><div class="rot">Opções do aluno</div><ul class="opcoes">${ops.map(o=>{const so=sala(o.salaId);return `<li class="${o.id===e.id?'atual':''}" style="--ac:${areaPor(so.area).cor}">
       <span class="prio p${o.prio}">${ord(o.prio)}</span><span><b>${esc(so.nome)}</b> <span class="area-tag">${areaPor(so.area).nome}</span>${o.auto?' <span class="auto">AUTO</span>':''}</span>
       <span class="msg ${contemplado(o)?'ok':''}">${contemplado(o)?'Contemplada':'Pendente'}</span></li>`}).join('')}</ul></div>
-   ${editavel?`<div class="secao"><div class="rot">Trocar esta opção por</div><div class="linha-acoes">${[1,2,3].map(p=>{const r=motivoPrio(e,p);return `<button class="btn ${p===e.prio?'primary':''}" data-p="${p}" ${r?'disabled':''} title="${esc(r||'')}">${ord(p)} opção${p===e.prio?' (atual)':''}</button>`}).join('')}</div>
+   ${editavel?`<div class="secao"><div class="rot">Trocar esta opção por</div><div class="linha-acoes">${[1,2,3].filter(p=>p<=Math.max(ops.length,...ops.map(o=>o.prio))).map(p=>{const r=motivoPrio(e,p);return `<button class="btn ${p===e.prio?'primary':''}" data-p="${p}" ${r?'disabled':''} title="${esc(r||'')}">${ord(p)} opção${p===e.prio?' (atual)':''}</button>`}).join('')}</div>
      <p class="msg">A opção que hoje ocupa a prioridade escolhida troca de lugar com esta, e as duas listas são reordenadas.</p></div>
+   ${ops.length<3?`<div class="secao"><div class="rot">Adicionar opção (${ops.length} de 3)</div><div class="linha-acoes"><select id="al-nova" aria-label="Sala da nova opção"><option value="">Escolha a sala…</option>${S.salas.filter(x=>!x.fechada&&!ops.some(o=>sala(o.salaId)?.area===x.area)).sort((a,b)=>a.area.localeCompare(b.area)||a.nome.localeCompare(b.nome,'pt-BR')).map(x=>`<option value="${x.id}">${esc(areaPor(x.area).nome)} · ${esc(x.nome)}</option>`).join('')}</select><label class="check"><input type="checkbox" id="al-nova-auto"> AUTO</label><button class="btn" id="al-add">Adicionar como ${ord(proxPrio(ops))} opção</button></div></div>`:''}
    <div class="secao"><div class="rot">Admissão automática</div><label class="check"><input type="checkbox" id="al-auto" ${e.auto?'checked':''} ${lock?'disabled':''}> Admissão automática em ${esc(s.nome)}</label></div>
    <div class="secao"><div class="rot">Mover para outra sala</div><div class="linha-acoes"><select id="al-dest" ${lock?'disabled':''}>${salasOpc}</select><button class="btn" id="al-mover" ${lock?'disabled':''}>Mover</button></div>
      <p class="msg">Também dá para arrastar o nome direto para outra coluna.</p></div>
-   <div class="secao"><div class="rot">Aluno</div><div class="linha-acoes"><input type="text" id="al-nome" value="${esc(al.nome)}" aria-label="Nome do aluno"><button class="btn" id="al-ren">Renomear</button><button class="btn danger" id="al-del">Remover aluno</button></div></div>`:''}`;
+   <div class="secao"><div class="rot">Aluno</div><div class="linha-acoes"><input type="text" id="al-nome" value="${esc(al.nome)}" aria-label="Nome do aluno"><button class="btn" id="al-ren">Renomear</button>${ops.length>1?`<button class="btn danger" id="al-delop" ${lock?'disabled':''}>Remover esta opção</button>`:''}<button class="btn danger" id="al-del">Remover aluno</button></div></div>`:''}`;
   box.querySelector('.fechar-x').onclick=fecharModal;
   if(!editavel) return;
   box.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>trocarPrio(eid,+b.dataset.p));
@@ -506,9 +508,19 @@ function desenhaAluno(m,eid){
   const sel=box.querySelector('#al-dest'); sel.value=e.salaId;
   box.querySelector('#al-mover').onclick=()=>{if(sel.value!==e.salaId)mover(eid,sel.value)};
   box.querySelector('#al-ren').onclick=()=>{const v=box.querySelector('#al-nome').value.trim(); if(!v)return toast('Digite um nome.'); if(v===al.nome)return; const ant=al.nome; al.nome=v; commit(`Aluno renomeado: ${ant} → ${v}`)};
+  const add=box.querySelector('#al-add');
+  if(add) add.onclick=()=>{const sid=box.querySelector('#al-nova').value; if(!sid) return toast('Escolha a sala da nova opção.');
+    const p=proxPrio(ops), auto=box.querySelector('#al-nova-auto').checked;
+    S.escolhas.push({id:uid(),alunoId:al.id,salaId:sid,prio:p,auto,salaOriginal:sid,prioOriginal:p});
+    commit(`${al.nome}: nova ${ord(p)} opção em ${sala(sid).nome}`)};
+  const dop=box.querySelector('#al-delop');
+  if(dop) dop.onclick=()=>confirmar(`Remover a opção ${s.nome}?`,`${al.nome} deixa de concorrer a esta sala e continua com as outras opções.`,'Remover opção',()=>{
+    S.escolhas=S.escolhas.filter(x=>x.id!==e.id);
+    const rest=doAluno(al.id); if(!rest.some(travada)) rest.forEach((o,i)=>o.prio=i+1);
+    fecharModal(); commit(`${al.nome}: opção ${s.nome} removida`)});
   box.querySelector('#al-del').onclick=()=>{
     if(ops.some(travada)) return toast('Este aluno tem opção em turma fechada. Reabra a turma antes de removê-lo.');
-    confirmar(`Remover ${al.nome}?`,'O aluno e as três opções dele saem do quadro.','Remover',()=>{S.escolhas=S.escolhas.filter(x=>x.alunoId!==al.id);S.alunos=S.alunos.filter(x=>x.id!==al.id);commit(`Aluno removido: ${al.nome}`)});
+    confirmar(`Remover ${al.nome}?`,'O aluno e todas as opções dele saem do quadro.','Remover',()=>{S.escolhas=S.escolhas.filter(x=>x.alunoId!==al.id);S.alunos=S.alunos.filter(x=>x.id!==al.id);commit(`Aluno removido: ${al.nome}`)});
   };
 }
 
@@ -520,7 +532,7 @@ function abrirNovoAluno(){
   abrirModal(`${cab('Novo aluno')}
    <div class="campo"><label for="na-nome">Nome</label><input type="text" id="na-nome" autocomplete="off"></div>
    <div class="grade3">${[1,2,3].map(p=>`<span class="prio p${p}">${ord(p)}</span><select id="na-s${p}" aria-label="${ord(p)} opção">${opts}</select><label class="check"><input type="checkbox" id="na-a${p}"> AUTO</label>`).join('')}</div>
-   <p class="msg" id="na-msg">As três opções precisam ser de áreas diferentes. Marque AUTO nas opções com admissão automática.</p>
+   <p class="msg" id="na-msg">O aluno pode se inscrever em 1, 2 ou 3 estágios: deixe em branco as opções que não usar. As opções precisam ser de áreas diferentes. Marque AUTO nas opções com admissão automática.</p>
    <div class="linha-acoes"><button class="btn primary" id="na-ok">Adicionar</button><button class="btn" id="na-mais">Adicionar e cadastrar outro</button></div>`,
   {setup:m=>{
     const salvarAluno=(outro)=>{
@@ -529,8 +541,10 @@ function abrirNovoAluno(){
       const erro=t=>{msg.textContent=t;msg.className='msg erro'};
       if(!nome) return erro('Digite o nome do aluno.');
       if(S.alunos.some(a=>a.nome.toLocaleLowerCase('pt-BR')===nome.toLocaleLowerCase('pt-BR'))) return erro('Já existe um aluno com esse nome.');
-      if(picks.some(x=>!x.sid)) return erro('Escolha uma sala para cada uma das três opções.');
-      const areas=picks.map(x=>sala(x.sid).area); if(new Set(areas).size<3) return erro('As três opções precisam ser de áreas diferentes.');
+      const escolhidas=picks.filter(x=>x.sid); escolhidas.forEach((x,i)=>x.p=i+1);
+      if(!escolhidas.length) return erro('Escolha pelo menos uma sala.');
+      const areas=escolhidas.map(x=>sala(x.sid).area); if(new Set(areas).size<areas.length) return erro('As opções precisam ser de áreas diferentes.');
+      picks.length=0; picks.push(...escolhidas);
       const aid=uid(); S.alunos.push({id:aid,nome});
       picks.forEach(x=>S.escolhas.push({id:uid(),alunoId:aid,salaId:x.sid,prio:x.p,auto:x.auto,salaOriginal:x.sid,prioOriginal:x.p}));
       commit(`Aluno cadastrado: ${nome} (${picks.map(x=>ord(x.p)+' '+sala(x.sid).nome).join(', ')})`);
@@ -580,13 +594,16 @@ function calcularAnalise(){
   const E=S.escolhas, cont=E.filter(contemplado);
   const porPrio=[1,2,3].map(p=>{const t=E.filter(e=>e.prio===p), c=t.filter(contemplado);return {p,total:t.length,cont:c.length,auto:c.filter(e=>e.auto).length}});
   const porAluno=[0,1,2,3].map(k=>S.alunos.filter(a=>doAluno(a.id).filter(contemplado).length===k).length);
+  const porQtd=[1,2,3].map(k=>{const al=S.alunos.filter(a=>doAluno(a.id).length===k);
+    return {k,total:al.length,todas:al.filter(a=>doAluno(a.id).every(contemplado)).length,parcial:al.filter(a=>{const n=doAluno(a.id).filter(contemplado).length;return n>0&&n<k}).length,nenhuma:al.filter(a=>!doAluno(a.id).some(contemplado)).length}});
+  const completos=S.alunos.filter(a=>{const o=doAluno(a.id);return o.length&&o.every(contemplado)}).length;
   const autoT=E.filter(e=>e.auto), autoC=autoT.filter(contemplado);
   const remanejados=E.filter(e=>e.salaOriginal&&e.salaOriginal!==e.salaId);
   const prioAlterada=E.filter(e=>e.prioOriginal&&e.prioOriginal!==e.prio);
   const salas=S.salas.slice().sort((a,b)=>a.area.localeCompare(b.area)||a.nome.localeCompare(b.nome,'pt-BR')).map(s=>{const l=daSala(s.id);
     return {s,n:l.length,p1:l.filter(e=>e.prio===1).length,p2:l.filter(e=>e.prio===2).length,p3:l.filter(e=>e.prio===3).length,auto:l.filter(e=>e.auto).length}});
   const fechadas=S.salas.filter(s=>s.fechada).length;
-  return {E,cont,porPrio,porAluno,autoT,autoC,remanejados,prioAlterada,salas,fechadas};
+  return {E,cont,porPrio,porAluno,porQtd,completos,autoT,autoC,remanejados,prioAlterada,salas,fechadas};
 }
 const pct=(a,b)=>b?Math.round(a/b*100)+'%':'–';
 function abrirAnalise(){
@@ -597,15 +614,15 @@ function abrirAnalise(){
      <div class="kpi"><b>${S.alunos.length}</b><span>alunos</span></div>
      <div class="kpi"><b>${A.cont.length}<small style="font-size:.9rem;color:var(--muted)">/${A.E.length}</small></b><span>opções contempladas</span></div>
      <div class="kpi"><b>${A.fechadas}<small style="font-size:.9rem;color:var(--muted)">/${S.salas.length}</small></b><span>turmas fechadas</span></div>
-     <div class="kpi"><b>${A.porAluno[3]}</b><span>alunos com os 3 estágios definidos</span></div>
+     <div class="kpi"><b>${A.completos}</b><span>alunos com todas as opções contempladas</span></div>
    </div>
    <div class="secao"><div class="rot">Contemplados por opção</div><div class="tabela-wrap"><table>
      <thead><tr><th>Opção</th><th class="num">Inscrições</th><th class="num">Contempladas</th><th class="num">%</th><th class="num">Com AUTO</th></tr></thead>
      <tbody>${A.porPrio.map(r=>`<tr><td><span class="prio p${r.p}">${ord(r.p)}</span> opção</td><td class="num">${r.total}</td><td class="num">${r.cont}</td><td class="num">${pct(r.cont,r.total)}</td><td class="num">${r.auto}</td></tr>`).join('')}
      <tr><td>Admissão automática</td><td class="num">${A.autoT.length}</td><td class="num">${A.autoC.length}</td><td class="num">${pct(A.autoC.length,A.autoT.length)}</td><td class="num">–</td></tr></tbody></table></div></div>
-   <div class="secao"><div class="rot">Alunos por estágios garantidos</div><div class="tabela-wrap"><table>
-     <thead><tr><th>Estágios contemplados</th><th class="num">Alunos</th><th class="num">%</th></tr></thead>
-     <tbody>${[3,2,1,0].map(k=>`<tr><td>${k} de 3</td><td class="num">${A.porAluno[k]}</td><td class="num">${pct(A.porAluno[k],S.alunos.length)}</td></tr>`).join('')}</tbody></table></div></div>
+   <div class="secao"><div class="rot">Alunos por número de estágios</div><div class="tabela-wrap"><table>
+     <thead><tr><th>Inscrito em</th><th class="num">Alunos</th><th class="num">Todas contempladas</th><th class="num">Em parte</th><th class="num">Nenhuma ainda</th></tr></thead>
+     <tbody>${A.porQtd.map(r=>`<tr><td>${r.k} estágio${r.k>1?'s':''}</td><td class="num">${r.total}</td><td class="num">${r.todas} (${pct(r.todas,r.total)})</td><td class="num">${r.parcial}</td><td class="num">${r.nenhuma}</td></tr>`).join('')}</tbody></table></div></div>
    <div class="secao"><div class="rot">Mudanças em relação à inscrição original</div>
      <p class="msg">${A.remanejados.length} opção(ões) remanejada(s) para outra sala · ${A.prioAlterada.length} opção(ões) com prioridade trocada.</p></div>
    <div class="secao"><div class="rot">Por sala</div><div class="tabela-wrap"><table>
@@ -627,7 +644,7 @@ function csvAlunos(){
   const L=[['Aluno','1ª opção','Área','Situação','2ª opção','Área','Situação','3ª opção','Área','Situação','Contempladas']];
   S.alunos.slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).forEach(a=>{const ops=doAluno(a.id);const r=[a.nome];
     [1,2,3].forEach(p=>{const o=ops.find(x=>x.prio===p);const s=o&&sala(o.salaId);r.push(s?s.nome+(o.auto?' (AUTO)':''):'',s?areaPor(s.area).nome:'',o?(contemplado(o)?'Contemplada':'Pendente'):'')});
-    r.push(ops.filter(contemplado).length);L.push(r)});
+    r.push(`${ops.filter(contemplado).length} de ${ops.length}`);L.push(r)});
   return csv(L);
 }
 function csvAnalise(){
@@ -635,7 +652,8 @@ function csvAnalise(){
   L.push(['Alunos',S.alunos.length],['Opções contempladas',A.cont.length+' de '+A.E.length],['Turmas fechadas',A.fechadas+' de '+S.salas.length]);
   A.porPrio.forEach(r=>L.push([`${ord(r.p)} opção contemplada`,`${r.cont} de ${r.total} (${pct(r.cont,r.total)})`]));
   L.push(['Admissão automática contemplada',`${A.autoC.length} de ${A.autoT.length}`]);
-  [3,2,1,0].forEach(k=>L.push([`Alunos com ${k} de 3 contemplados`,A.porAluno[k]]));
+  L.push(['Alunos com todas as opções contempladas',A.completos]);
+  A.porQtd.forEach(r=>L.push([`Alunos inscritos em ${r.k} estágio(s)`,`${r.total} (todas contempladas: ${r.todas}; em parte: ${r.parcial}; nenhuma: ${r.nenhuma})`]));
   L.push(['Opções remanejadas',A.remanejados.length],['Opções com prioridade trocada',A.prioAlterada.length]);
   return csv(L);
 }
@@ -643,7 +661,7 @@ function csvHistorico(){return csv([['Data e hora','Alteração']].concat(S.hist
 function abrirExportar(){
   const d=new Date().toISOString().slice(0,10);
   const itens=[['res','Resultado por sala','Uma linha por aluno em cada sala, com posição e situação.',`estagios-por-sala-${d}.csv`,csvResultado],
-    ['alu','Resultado por aluno','Uma linha por aluno com as três opções.',`estagios-por-aluno-${d}.csv`,csvAlunos],
+    ['alu','Resultado por aluno','Uma linha por aluno com as opções dele.',`estagios-por-aluno-${d}.csv`,csvAlunos],
     ['ana','Análise','Contemplados por opção e por aluno.',`estagios-analise-${d}.csv`,csvAnalise],
     ['his','Histórico','Todas as alterações registradas.',`estagios-historico-${d}.csv`,csvHistorico],
     ['bkp','Cópia de segurança (JSON)','Todos os dados do quadro.',`estagios-backup-${d}.json`,()=>JSON.stringify(S,null,1)]];
@@ -679,7 +697,8 @@ function gerarExemplo(){
   const peso={clinica:5,escolar:3,social:2,org:2}; const alunos=[],escolhas=[];
   nomes.forEach((n,i)=>{const id=uid(); alunos.push({id,nome:n+' (exemplo)'});
     let areas=['escolar','social','clinica','org']; const ordem=[];
-    while(ordem.length<3){const tot=areas.reduce((s,a)=>s+peso[a],0);let r=rnd()*tot;const a=areas.find(a=>(r-=peso[a])<0)||areas[0];ordem.push(a);areas=areas.filter(x=>x!==a)}
+    const qtd=i%8===7?1:(i%5===4?2:3);
+    while(ordem.length<qtd){const tot=areas.reduce((s,a)=>s+peso[a],0);let r=rnd()*tot;const a=areas.find(a=>(r-=peso[a])<0)||areas[0];ordem.push(a);areas=areas.filter(x=>x!==a)}
     const autoN=i%6===0?3:(i%6===3?2:0);
     ordem.forEach((a,j)=>{const op=salas.filter(x=>x.area===a);const s=op[Math.floor(rnd()*op.length)];
       escolhas.push({id:uid(),alunoId:id,salaId:s.id,prio:j+1,auto:j<autoN,salaOriginal:s.id,prioOriginal:j+1})})});
