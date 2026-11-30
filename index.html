@@ -266,6 +266,44 @@ function fecharTurma(sid){
   const s=sala(sid), n=daSala(sid).length;
   if(n>s.vagas) return toast(`${s.nome} tem ${n} alunos para ${s.vagas} vagas. Remaneje ${n-s.vagas} antes de fechar.`);
   s.fechada=true; commit(`Turma ${s.nome} fechada com ${n} aluno(s)`);
+  if(S.salas.length && S.salas.every(x=>x.fechada)) comemorar();
+}
+
+/* ---------- comemoração (última turma fechada) ---------- */
+function comemorar(){
+  const ano=new Date().getFullYear();
+  abrirModal(`<div style="text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;padding:10px 4px">
+    <div style="font-size:2.6rem;line-height:1" aria-hidden="true">🎉</div>
+    <h2 style="font-size:1.5rem">Está finalizado o processo de auto organização de ${ano}, parabéns turma!</h2>
+    <p style="margin:0;font-size:1.1rem;font-weight:600;color:var(--accent)">Viva a organização estudantil!</p>
+    <p style="margin:0;font-size:1.05rem">Um bom ano de estágio a todos!</p>
+    <div class="linha-acoes" style="justify-content:center"><button class="btn primary" id="cm-ok">Obrigado!</button><button class="btn" id="cm-ana">Ver análise final</button></div>
+  </div>`,{setup:m=>{m.querySelector('#cm-ok').onclick=fecharModal;m.querySelector('#cm-ana').onclick=abrirAnalise}});
+  confetes();
+}
+function confetes(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv=document.createElement('canvas'); cv.setAttribute('aria-hidden','true');
+  cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90';
+  document.body.appendChild(cv);
+  const ctx=cv.getContext('2d'), dpr=Math.min(window.devicePixelRatio||1,2);
+  const tam=()=>{cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}; tam(); addEventListener('resize',tam);
+  const css=getComputedStyle(document.documentElement);
+  const cores=['--p1','--p2','--p3','--a-escolar','--a-social','--a-clinica','--a-org','--ok'].map(v=>css.getPropertyValue(v).trim()||'#3546c4');
+  const W=()=>innerWidth,H=()=>innerHeight;
+  const P=Array.from({length:220},()=>({x:Math.random()*W(),y:-20-Math.random()*H()*0.9,w:6+Math.random()*7,h:8+Math.random()*10,
+    vy:2+Math.random()*3.2,vx:-1.2+Math.random()*2.4,r:Math.random()*6.28,vr:-0.2+Math.random()*0.4,osc:Math.random()*6.28,c:cores[Math.floor(Math.random()*cores.length)]}));
+  const inicio=performance.now(), duracao=6500;
+  (function quadro(t){
+    const el=t-inicio; ctx.clearRect(0,0,W(),H()); let vivos=0;
+    for(const p of P){
+      p.osc+=0.05; p.x+=p.vx+Math.sin(p.osc)*0.8; p.y+=p.vy; p.r+=p.vr;
+      if(p.y>H()+20){ if(el<duracao-2000){p.y=-20;p.x=Math.random()*W()} else continue }
+      vivos++; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c;
+      ctx.fillRect(-p.w/2,-p.h/2*Math.abs(Math.cos(p.osc)),p.w,p.h*Math.abs(Math.cos(p.osc))+1); ctx.restore();
+    }
+    if(vivos&&el<duracao+4000) requestAnimationFrame(quadro); else {removeEventListener('resize',tam);cv.remove()}
+  })(inicio);
 }
 function reabrirTurma(sid){const s=sala(sid); s.fechada=false; commit(`Turma ${s.nome} reaberta`)}
 
