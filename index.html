@@ -12,6 +12,7 @@
   --bg:#f3f5f8; --surface:#ffffff; --surface-2:#eaeef3; --line:#d6dce5; --fg:#1b2330; --muted:#5b6677;
   --accent:#3546c4; --accent-fg:#ffffff; --ok:#1d7f47; --warn:#b0501a; --danger:#b42318;
   --a-escolar:#b97b06; --a-social:#11806f; --a-clinica:#2a64c4; --a-org:#87399f;
+  --p1:#c8336a; --p2:#c76b0e; --p3:#4a6aa5; --p-fg:#ffffff;
   --font-display:"Bricolage Grotesque", "Inter", system-ui, sans-serif;
   --font-body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --r:8px;
@@ -19,11 +20,13 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#11151b; --surface:#1a2029; --surface-2:#222a35; --line:#303a47; --fg:#e5e9ef; --muted:#9aa5b5;
   --accent:#8d99ff; --accent-fg:#10142a; --ok:#4cc27f; --warn:#e8a061; --danger:#f2786d;
-  --a-escolar:#e2ac3c; --a-social:#3fc3b1; --a-clinica:#6fa1f2; --a-org:#c47fe2; color-scheme:dark}}
+  --a-escolar:#e2ac3c; --a-social:#3fc3b1; --a-clinica:#6fa1f2; --a-org:#c47fe2;
+  --p1:#f07ba3; --p2:#f0a35a; --p3:#93ade3; --p-fg:#14171d; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#11151b; --surface:#1a2029; --surface-2:#222a35; --line:#303a47; --fg:#e5e9ef; --muted:#9aa5b5;
   --accent:#8d99ff; --accent-fg:#10142a; --ok:#4cc27f; --warn:#e8a061; --danger:#f2786d;
-  --a-escolar:#e2ac3c; --a-social:#3fc3b1; --a-clinica:#6fa1f2; --a-org:#c47fe2; color-scheme:dark}
+  --a-escolar:#e2ac3c; --a-social:#3fc3b1; --a-clinica:#6fa1f2; --a-org:#c47fe2;
+  --p1:#f07ba3; --p2:#f0a35a; --p3:#93ade3; --p-fg:#14171d; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:14px;line-height:1.45;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
@@ -71,19 +74,34 @@ header.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justif
 .col-nome{background:none;border:0;padding:0;font-family:var(--font-display);font-weight:600;font-size:1rem;text-align:left;min-width:0;overflow-wrap:anywhere}
 .col-nome:hover{text-decoration:underline}
 .vagas{font-variant-numeric:tabular-nums;font-size:.8rem;color:var(--muted);white-space:nowrap}
-.vagas.excede{color:var(--warn);font-weight:600}
+.vagas.excede{color:var(--danger);font-weight:600}
+.filtros{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:14px}
+.filtros .grupo{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.filtros .rot{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.tg{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px;font-size:.85rem;display:inline-flex;align-items:center;gap:6px}
+.tg::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ac,var(--muted))}
+.tg[aria-pressed=false]{color:var(--muted);background:transparent;border-style:dashed}
+.tg[aria-pressed=false]::before{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ac,var(--muted))}
+.chip-oc{border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:3px 10px;font-size:.82rem}
+.chip-oc:hover{border-color:var(--accent)}
+.ocultar{background:none;border:0;padding:2px;color:var(--muted);display:inline-flex;border-radius:4px}
+.ocultar:hover{color:var(--fg);background:var(--surface-2)}
 .pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:1px 8px;font-size:.72rem;font-weight:600;letter-spacing:.02em}
 .pill.fechada{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
 .pill.aberta{background:var(--surface-2);color:var(--muted)}
 .lista{list-style:none;margin:0;padding:8px;display:flex;flex-direction:column;gap:6px;min-height:60px}
-.corte{font-size:.72rem;color:var(--warn);font-weight:600;display:flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.04em;padding:2px 0}
-.corte::before,.corte::after{content:"";flex:1;border-top:1px dashed var(--warn)}
+.corte{font-size:.72rem;color:var(--danger);font-weight:600;display:flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.04em;padding:2px 0}
+.corte::before,.corte::after{content:"";flex:1;border-top:1px dashed var(--danger)}
 
 .card{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px;cursor:pointer;user-select:none}
 .card:hover{border-color:var(--accent)}
 .card[draggable=true]{cursor:grab}
-.card.abaixo{border-style:dashed;border-color:color-mix(in srgb,var(--warn) 60%,var(--line));background:color-mix(in srgb,var(--warn) 6%,var(--surface))}
-.card.travado{background:color-mix(in srgb,var(--ok) 7%,var(--surface));border-color:color-mix(in srgb,var(--ok) 35%,var(--line));cursor:pointer}
+.card.p1{background:color-mix(in srgb,var(--p1) 13%,var(--surface));border-color:color-mix(in srgb,var(--p1) 40%,var(--line))}
+.card.p2{background:color-mix(in srgb,var(--p2) 13%,var(--surface));border-color:color-mix(in srgb,var(--p2) 40%,var(--line))}
+.card.p3{background:color-mix(in srgb,var(--p3) 13%,var(--surface));border-color:color-mix(in srgb,var(--p3) 40%,var(--line))}
+.card:hover{border-color:var(--accent)}
+.card.abaixo{border-style:dashed;border-color:var(--danger)}
+.card.travado{border-color:var(--ok);border-width:1.5px;cursor:pointer}
 .card.apagado{opacity:.25}
 .card.realce{box-shadow:0 0 0 2px var(--accent)}
 .pos{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.75rem;text-align:right}
@@ -94,10 +112,10 @@ header.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justif
 .ponto.aqui{background:transparent;box-shadow:inset 0 0 0 1.5px var(--fg)}
 .ponto.aqui.ok{background:var(--ok);box-shadow:none}
 .badges{display:flex;gap:4px;align-items:center}
-.prio{font-variant-numeric:tabular-nums;font-size:.75rem;font-weight:700;border-radius:4px;padding:1px 5px;border:1px solid var(--line)}
-.prio.p1{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-.prio.p2{background:var(--surface-2)}
-.prio.p3{background:transparent;color:var(--muted)}
+.prio{font-variant-numeric:tabular-nums;font-size:.75rem;font-weight:700;border-radius:4px;padding:1px 5px;color:var(--p-fg)}
+.prio.p1{background:var(--p1)}
+.prio.p2{background:var(--p2)}
+.prio.p3{background:var(--p3)}
 .auto{font-size:.68rem;font-weight:700;letter-spacing:.04em;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:0 4px}
 .cadeado{color:var(--ok);font-size:.8rem}
 
@@ -169,6 +187,7 @@ td.num,th.num{text-align:right}
   </div>
   <span class="status" id="status">Carregando…</span>
 </div>
+<div class="filtros" id="filtros"></div>
 
 <div class="quadro-wrap"><div class="quadro" id="quadro"></div></div>
 <div id="modal-root"></div>
@@ -287,27 +306,60 @@ function render(){
     return;
   }
   const termo=$('#busca').value.trim().toLocaleLowerCase('pt-BR');
+  renderFiltros();
   for(const a of AREAS){
-    const salas=S.salas.filter(s=>s.area===a.id).sort((x,y)=>x.nome.localeCompare(y.nome,'pt-BR'));
+    if(OC.areas.includes(a.id)) continue;
+    const todas=S.salas.filter(s=>s.area===a.id);
+    const salas=todas.filter(visivel).sort((x,y)=>x.nome.localeCompare(y.nome,'pt-BR'));
     const g=document.createElement('section'); g.className='area'; g.style.setProperty('--ac',a.cor);
     const tot=salas.reduce((n,s)=>n+s.vagas,0), ocup=salas.reduce((n,s)=>n+daSala(s.id).length,0);
     g.innerHTML=`<div class="area-titulo">${a.nome} <small>${ocup} inscrições · ${tot} vagas</small></div>`;
     const cols=document.createElement('div'); cols.className='cols'; g.appendChild(cols);
-    if(!salas.length) cols.innerHTML='<div class="area-vazia">Nenhuma sala nesta área.</div>';
+    if(!salas.length) cols.innerHTML=`<div class="area-vazia">${todas.length?'Todas as salas desta área estão ocultas.':'Nenhuma sala nesta área.'}</div>`;
     for(const s of salas) cols.appendChild(coluna(s,termo));
     q.appendChild(g);
   }
   if(modalAtual&&modalAtual.refresh) modalAtual.refresh();
 }
+/* ---------- salas ocultas (preferência deste navegador) ---------- */
+const CHAVE_OC='quadro-estagios-ocultas-v1';
+let OC={salas:[],areas:[],fechadas:false};
+try{const t=localStorage.getItem(CHAVE_OC); if(t){const o=JSON.parse(t); OC={salas:Array.isArray(o.salas)?o.salas:[],areas:Array.isArray(o.areas)?o.areas:[],fechadas:!!o.fechadas}}}catch(_){}
+function gravarOC(){try{localStorage.setItem(CHAVE_OC,JSON.stringify(OC))}catch(_){}}
+const visivel=s=>!OC.salas.includes(s.id)&&!(OC.fechadas&&s.fechada);
+function ocultarSala(id){if(!OC.salas.includes(id))OC.salas.push(id);gravarOC();render()}
+function mostrarSala(id){OC.salas=OC.salas.filter(x=>x!==id);gravarOC();render()}
+function renderFiltros(){
+  const f=$('#filtros'); f.textContent='';
+  if(!S.salas.length){f.hidden=true;return} f.hidden=false;
+  const g1=document.createElement('div'); g1.className='grupo'; g1.innerHTML='<span class="rot">Áreas</span>';
+  AREAS.forEach(a=>{const b=document.createElement('button'); b.className='tg'; b.style.setProperty('--ac',a.cor);
+    const on=!OC.areas.includes(a.id); b.setAttribute('aria-pressed',on); b.textContent=a.nome; b.title=on?'Ocultar área':'Mostrar área';
+    b.onclick=()=>{OC.areas=on?OC.areas.concat(a.id):OC.areas.filter(x=>x!==a.id);gravarOC();render()}; g1.appendChild(b)});
+  f.appendChild(g1);
+  const g2=document.createElement('div'); g2.className='grupo';
+  g2.innerHTML=`<label class="check"><input type="checkbox" id="oc-fechadas" ${OC.fechadas?'checked':''}> Ocultar turmas fechadas</label>`;
+  g2.querySelector('input').onchange=ev=>{OC.fechadas=ev.target.checked;gravarOC();render()};
+  f.appendChild(g2);
+  const ocultas=S.salas.filter(s=>OC.salas.includes(s.id)).sort((x,y)=>x.nome.localeCompare(y.nome,'pt-BR'));
+  if(ocultas.length){
+    const g3=document.createElement('div'); g3.className='grupo'; g3.innerHTML='<span class="rot">Salas ocultas</span>';
+    ocultas.forEach(s=>{const b=document.createElement('button'); b.className='chip-oc'; b.textContent=s.nome+' ＋'; b.title='Mostrar '+s.nome; b.onclick=()=>mostrarSala(s.id); g3.appendChild(b)});
+    const t=document.createElement('button'); t.className='btn sm'; t.textContent='Mostrar todas'; t.onclick=()=>{OC.salas=[];gravarOC();render()}; g3.appendChild(t);
+    f.appendChild(g3);
+  }
+}
+const ICONE_OCULTAR='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c5 0 9 4.5 10 7a13 13 0 0 1-3 4.2M6.3 6.3A13 13 0 0 0 2 12c1 2.5 5 7 10 7a9.6 9.6 0 0 0 5.7-1.7"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 function coluna(s,termo){
   const lista=daSala(s.id), n=lista.length;
   const c=document.createElement('div'); c.className='col'+(s.fechada?' fechada':''); c.dataset.sala=s.id;
   c.innerHTML=`<div class="col-head">
     <div class="linha"><button class="col-nome" title="Editar sala">${esc(s.nome)}</button>
-      <span class="pill ${s.fechada?'fechada':'aberta'}">${s.fechada?'🔒 Fechada':'Aberta'}</span></div>
+      <span style="display:inline-flex;gap:4px;align-items:center"><span class="pill ${s.fechada?'fechada':'aberta'}">${s.fechada?'🔒 Fechada':'Aberta'}</span><button class="ocultar" title="Ocultar sala" aria-label="Ocultar ${esc(s.nome)}">${ICONE_OCULTAR}</button></span></div>
     <div class="linha"><span class="vagas ${n>s.vagas?'excede':''}">${n}/${s.vagas} vagas${n>s.vagas?` · +${n-s.vagas}`:''}</span>
       ${editavel?(s.fechada?'<button class="btn sm" data-a="reabrir">Reabrir</button>':'<button class="btn sm" data-a="fechar">Fechar turma</button>'):''}</div></div>`;
   c.querySelector('.col-nome').onclick=()=>editavel&&abrirSala(s.id);
+  c.querySelector('.ocultar').onclick=()=>ocultarSala(s.id);
   const bf=c.querySelector('[data-a=fechar]'); if(bf) bf.onclick=()=>confirmar(`Fechar a turma ${s.nome}?`,`As ${n} opções desta turma serão consideradas contempladas e ficam travadas. Os alunos ainda podem ter as outras opções movidas.`,'Fechar turma',()=>fecharTurma(s.id));
   const br=c.querySelector('[data-a=reabrir]'); if(br) br.onclick=()=>confirmar(`Reabrir a turma ${s.nome}?`,'As opções desta turma deixam de ser contempladas e voltam a poder ser movidas.','Reabrir',()=>reabrirTurma(s.id));
   const ul=document.createElement('ul'); ul.className='lista';
@@ -323,7 +375,7 @@ function coluna(s,termo){
 }
 function cartao(e,i,s,termo){
   const li=document.createElement('li'); const lock=s.fechada;
-  li.className='card'+(lock?' travado':'')+(!lock&&i>=s.vagas?' abaixo':'');
+  li.className='card p'+e.prio+(lock?' travado':'')+(!lock&&i>=s.vagas?' abaixo':'');
   const nome=nomeDe(e);
   if(termo){ if(nome.toLocaleLowerCase('pt-BR').includes(termo)) li.classList.add('realce'); else li.classList.add('apagado') }
   const pontos=[1,2,3].map(p=>{const o=doAluno(e.alunoId).find(x=>x.prio===p); if(!o) return '';
